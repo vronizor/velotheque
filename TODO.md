@@ -4,9 +4,9 @@ Plan: Milestone 4 (Components); started before the SSD move (owner, 2026-10-16).
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## 2026-12-02: db image stopped building (v1.3 deploy and rollback to v1.2 failed)
-`apt-get install postgresql-18-postgis-3=3.6.*` exited 100 on the Pi. Likely cause: PostGIS 3.7.0 is out and PGDG only keeps the newest version, so no 3.6 package is left. Not confirmed from here (PGDG and Docker unreachable in the cloud sandbox).
+`apt-get install postgresql-18-postgis-3=3.6.*` exited 100 on the Pi. Cause confirmed on the Pi: PGDG bookworm-pgdg arm64 only offers 3.7.0 builds, no 3.6 left. v1.2 kept running throughout (the build failed before containers were replaced).
 - [x] Dockerfile: drop the minor pin (any PostGIS 3.x from PGDG)
-- [ ] Owner: confirm the candidate version on the Pi, deploy, then `SELECT postgis_extensions_upgrade();` in the db
+- [x] Deployed `main@11fab11` by hand; `postgis_extensions_upgrade()` took the db from 3.6.4 to 3.7.0
 
 ## Done 2026-12-02: indoor / outdoor filter (owner request)
 Trainer rides (`Ride` + Strava's trainer flag, e.g. the KICKR) only showed as "Ride" in Explore, mixed into outdoor totals; only `VirtualRide` could be filtered apart.
