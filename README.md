@@ -8,7 +8,7 @@ All six milestones (this version) cover:
 - Strava OAuth and a resumable **Sync now** (activities, details, streams)
 - the Strava bulk export import, with photos
 - normalized rides and tracks
-- an **Explore** page: a map, list and totals; filters for date, type, bike, distance, elevation, duration, photos and text search, with live counts next to each option; drawing a rectangle or polygon on the map, or "Filter to this view"; and saved views
+- an **Explore** page: a map, list and totals; filters for date, type, indoor/outdoor (trainer and virtual rides), bike, distance, elevation, duration, photos and text search, with live counts next to each option; drawing a rectangle or polygon on the map, or "Filter to this view"; and saved views
 - a **Ride** page with a photo gallery
 - a restore script for database dumps (the nightly backup itself runs on the host, see Backup)
 - a **route library**: GPX import (upload form and CLI, race stages merged into one route), tags, how much of each route you've ridden, and routes on the Explore map
@@ -165,7 +165,7 @@ docker compose exec app velotheque routes import-export /data/imports/export_XXX
 
 - **One state everywhere:** all filters live in the URL, so every view can be bookmarked, the back button works, and a saved view is just a named query string.
 - **How filters combine:** values within one field are ORed, and different fields are ANDed.
-- **Counts:** the number next to each type, bike, group, person, photos or region option counts every other active filter except that field's own. It shows what ticking that option would give.
+- **Counts:** the number next to each type, indoor/outdoor, bike, group, person, photos or region option counts every other active filter except that field's own. It shows what ticking that option would give.
 - **Selecting a ride:** click a row in the list (anywhere but its name) to highlight that ride and zoom the map to it, with all other rides still drawn. Click the row again to deselect. Clicking the name opens the ride page.
 - **Search** (`q`) matches the start of every word in the name and description, ignoring accents (`valencia` finds “València”). Names also get a typo-tolerant match (`galibeir` finds “Galibier”). There's no language stemming, because titles mix French, Spanish, Catalan and English.
 - **Reset filters** clears every filter but keeps the Rides / Routes / Both choice.

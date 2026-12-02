@@ -92,6 +92,32 @@ register(
 )
 register(Field("bike", "Bike", RIDES, _bike, _bike_where, multi=True, facet=_bike_facet))
 
+SETTINGS = ("outdoor", "indoor")
+
+
+def _setting(value: str) -> str:
+    if value not in SETTINGS:
+        raise ValueError(value)
+    return value
+
+
+def _setting_of(t):
+    """Indoor = trainer flag or VirtualRide, as for component wear."""
+    return case((t.c.trainer | (t.c.type == "VirtualRide"), "indoor"), else_="outdoor")
+
+
+register(
+    Field(
+        "setting",
+        "Indoor / outdoor",
+        RIDES,
+        _setting,
+        lambda t, v: _setting_of(t).in_(v),
+        multi=True,
+        facet=_setting_of,
+    )
+)
+
 _range("dist_min", "Min distance (km)", "distance_m", 1000, RIDES_AND_ROUTES, "min")
 _range("dist_max", "Max distance (km)", "distance_m", 1000, RIDES_AND_ROUTES, "max")
 _range("elev_min", "Min elevation (m)", "elevation_gain_m", 1, RIDES_AND_ROUTES, "min")

@@ -88,6 +88,7 @@ def ride_rows(conn: Connection, state: FilterState, sort: Sort, limit: int = LIS
             activity.c.id,
             activity.c.name,
             activity.c.type,
+            activity.c.trainer,
             activity.c.start_at_local,
             activity.c.distance_m,
             activity.c.elevation_gain_m,
@@ -257,7 +258,7 @@ def ride_track_points(conn: Connection, activity_id: int):
     return json.loads(found[0])["coordinates"], found.time_s, found.altitude_m
 
 
-FACETS = ("foot", "type", "bike", "group", "with", "photos", "region")
+FACETS = ("foot", "type", "setting", "bike", "group", "with", "photos", "region")
 
 
 def ride_facets(conn: Connection, state: FilterState) -> dict[str, dict]:

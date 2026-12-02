@@ -73,6 +73,14 @@
   </fieldset>
 
   <fieldset>
+    <legend>Indoor / outdoor</legend>
+    {% for value, label in (("outdoor", "Outdoor"), ("indoor", "Indoor (trainer & virtual)")) %}
+      {% set n = facets.setting.get(value, 0) %}
+      <label class="check{% if not n %} zero{% endif %}"><input type="checkbox" name="setting" value="{{ value }}" form="filters" {% if state.has('setting', value) %}checked{% endif %}> {{ label }} <span class="count">{{ n }}</span></label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
     <legend>Bike</legend>
     {% for b in bikes %}
       {% set n = facets.bike.get(b.id, 0) %}

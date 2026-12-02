@@ -92,6 +92,20 @@ def test_partial_carries_facets_out_of_band(client):
     assert 'value="GravelRide" form="filters" checked> GravelRide <span class="count">1' in facets
 
 
+def test_trainer_ride_is_tagged_and_filtered_as_indoor(db, strava, client):
+    strava.add(summary(3, day=5, name="Easy spin", trainer=True, map={"summary_polyline": ""}))
+    sync(db, strava)
+    indoor = client.get("/?setting=indoor").text
+    assert "Easy spin" in indoor and "Col du Galibier" not in indoor
+    row = indoor[indoor.index("Easy spin") :]
+    assert row.index('<span class="tag">indoor</span>') < row.index("</tr>")
+    outdoor = client.get("/?setting=outdoor").text
+    assert "Easy spin" not in outdoor and "Col du Galibier" in outdoor
+    facets = outdoor[outdoor.index('id="facets"') :]
+    indoor_box = 'value="indoor" form="filters" > Indoor (trainer &amp; virtual)'
+    assert f'{indoor_box} <span class="count">1' in facets
+
+
 def test_search_filters_results_and_map(client):
     page = client.get("/?q=galibier").text
     assert "Col du Galibier" in page and "Ride 2" not in page

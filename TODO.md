@@ -3,6 +3,12 @@
 Plan: Milestone 4 (Components); started before the SSD move (owner, 2026-10-16). Spec: `velotheque-spec.md`.
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
+## Done 2026-12-02: indoor / outdoor filter (owner request)
+Trainer rides (`Ride` + Strava's trainer flag, e.g. the KICKR) only showed as "Ride" in Explore, mixed into outdoor totals; only `VirtualRide` could be filtered apart.
+- [x] `setting` field (outdoor | indoor, multi, facet), indoor = trainer flag or VirtualRide, same rule as component wear; on-foot activities count as outdoor (no treadmill types imported)
+- [x] "Indoor / outdoor" fieldset under Type with counts; "indoor" tag next to the type in the ride list (not repeated on VirtualRide)
+- [x] Tests: `test_setting_counts_trainer_rides_and_virtual_rides_as_indoor`, `test_trainer_ride_is_tagged_and_filtered_as_indoor` (136 passing). No migration.
+
 ## Done 2026-11-20: backup moved to the host
 - [x] The Pi's host backup job now takes the database (pg_dump, same table-data exclusions) and the photos (new files only) with the other apps' data, into one Proton Drive folder; the owner chose to see backup status there only.
 - [x] Removed `ops/` (proton_backup.py, dump-db.sh, record-status.sh, install-backup.sh, units), the header backup dot, the Settings backup section, the `backup-status` CLI and its tests

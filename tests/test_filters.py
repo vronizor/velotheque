@@ -259,3 +259,21 @@ def test_foot_activities_are_hidden_unless_asked(rides):
 def test_foot_default_is_not_in_the_query_string():
     state = FilterState.from_items([("type", "Ride")])
     assert state.to_query() == "type=Ride" and not state.values.get("foot")
+
+
+def test_setting_counts_trainer_rides_and_virtual_rides_as_indoor(rides):
+    from velotheque.filters import facet_counts
+
+    conn, _ = rides
+    conn.execute(activity.update().where(activity.c.source_id == 3).values(trainer=True))
+    assert matching(conn, [("setting", "indoor")]) == {3, 4}
+    assert matching(conn, [("setting", "outdoor")]) == {1, 2, 5}
+    assert matching(conn, [("setting", "indoor"), ("setting", "outdoor")]) == {1, 2, 3, 4, 5}
+    assert matching(conn, [("setting", "indoor"), ("type", "Ride")]) == {3}
+    assert matching(conn, [("setting", "garage")]) == {1, 2, 3, 4, 5}
+
+    state = FilterState.from_items([("setting", "indoor"), ("type", "Ride")])
+    assert facet_counts(conn, state, Entity.RIDES, activity, "setting") == {
+        "outdoor": 1,
+        "indoor": 1,
+    }

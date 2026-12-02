@@ -83,7 +83,7 @@
         {% for r in rows %}
           <tr data-id="{{ r.id }}" data-entity="rides">
             <td class="col-date">{{ r.start_at_local | when("%Y-%m-%d") }}</td>
-            <td class="col-name"><a href="/rides/{{ r.id }}">{{ r.name or "Untitled" }}</a> <span class="tag">{{ r.type }}</span></td>
+            <td class="col-name"><a href="/rides/{{ r.id }}">{{ r.name or "Untitled" }}</a> <span class="tag">{{ r.type }}</span>{% if r.trainer and r.type != "VirtualRide" %} <span class="tag">indoor</span>{% endif %}</td>
             <td class="col-distance num">{{ r.distance_m | km }}</td>
             <td class="col-elevation num">{{ r.elevation_gain_m | whole }}</td>
             <td class="col-duration num">{{ r.moving_time_s | duration }}</td>
