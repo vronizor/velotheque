@@ -3,6 +3,11 @@
 Plan: Milestone 4 (Components); started before the SSD move (owner, 2026-10-16). Spec: `velotheque-spec.md`.
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
+## 2026-12-02: db image stopped building (v1.3 deploy and rollback to v1.2 failed)
+`apt-get install postgresql-18-postgis-3=3.6.*` exited 100 on the Pi. Likely cause: PostGIS 3.7.0 is out and PGDG only keeps the newest version, so no 3.6 package is left. Not confirmed from here (PGDG and Docker unreachable in the cloud sandbox).
+- [x] Dockerfile: drop the minor pin (any PostGIS 3.x from PGDG)
+- [ ] Owner: confirm the candidate version on the Pi, deploy, then `SELECT postgis_extensions_upgrade();` in the db
+
 ## Done 2026-12-02: indoor / outdoor filter (owner request)
 Trainer rides (`Ride` + Strava's trainer flag, e.g. the KICKR) only showed as "Ride" in Explore, mixed into outdoor totals; only `VirtualRide` could be filtered apart.
 - [x] `setting` field (outdoor | indoor, multi, facet), indoor = trainer flag or VirtualRide, same rule as component wear; on-foot activities count as outdoor (no treadmill types imported)
@@ -37,7 +42,7 @@ Trainer rides (`Ride` + Strava's trainer flag, e.g. the KICKR) only showed as "R
 ## VERIFY log
 - [~] Callback domain = Tailscale MagicDNS host: the Pi's MagicDNS host entered in the Strava app settings. Confirm at the first real Connect.
 - [x] Rate-limit headers: `X-RateLimit-*` / `X-ReadRateLimit-*`, values `"15min,daily"`
-- [x] PostGIS arm64: `postgresql-18-postgis-3` 3.6.x in PGDG bookworm-pgdg
+- [x] PostGIS arm64: `postgresql-18-postgis-3` in PGDG bookworm-pgdg (3.6.x at first; PostGIS 3.7.0 came out 2026-10-29)
 - [x] 2026 Strava API changes: nothing blocking. API base URL is configurable, Bearer header always sent.
 
 ## Pi deployment notes
