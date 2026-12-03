@@ -20,6 +20,6 @@ jobs:
     permissions:
       contents: write
     with:
-      test-command: cp .env.example .env && VELOTHEQUE_DATA_DIR="$RUNNER_TEMP/velotheque" docker compose up -d --wait db && uv run pytest -q
+      test-command: cp .env.example .env && export VELOTHEQUE_DATA_DIR="$RUNNER_TEMP/velotheque" && docker compose up -d --wait db && uv run pytest -q
       dry-run: ${{ github.event_name == 'workflow_dispatch' }}
       bump: ${{ inputs.bump || '' }}
