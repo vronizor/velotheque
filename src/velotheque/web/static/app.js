@@ -62,9 +62,114 @@ function round5(x) {
   return Math.round(x * 1e5) / 1e5;
 }
 
-function addAttribution(map) {
+const MAP_KEY = "velotheque.map.";
+const SKY = { "sky-color": "#9ec5e8", "horizon-color": "#e6eef5", "fog-color": "#e6eef5", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.4 };
+
+function styleIds(style) {
+  return { sources: new Set(Object.keys(style.sources)), layers: new Set(style.layers.map((l) => l.id)) };
+}
+
+// A map with the chosen base map (remembered across pages) and gesture-only 3D: ⌘-drag tilts
+// and rotates, turning the terrain on; ⌘-click returns to a flat, north-up map. A base map is
+// a whole MapLibre style: switching carries the page's own sources and layers (and the
+// terrain) over into the new one, where they stay untouched. "Satellite" is a base style with
+// only its imagery kept.
+function makeMap(el) {
+  const config = JSON.parse(el.dataset.maps);
+  let base = config.bases.find((b) => b.id === storage(`${MAP_KEY}base`)) || config.bases[0];
+  const map = new maplibregl.Map({ container: el, center: [2.5, 46.5], zoom: 5, maxPitch: 80 });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+  let baseIds = null;
+
+  function loadBase(next, carryFrom) {
+    map.setStyle(next.url, {
+      transformStyle: (prev, style) => {
+        if (next.raster_only) style = { ...style, layers: style.layers.filter((l) => l.type === "raster" || l.type === "background") };
+        baseIds = styleIds(style);
+        if (!carryFrom) return style;
+        const sources = { ...style.sources };
+        for (const [id, source] of Object.entries(prev.sources)) if (!carryFrom.sources.has(id)) sources[id] = source;
+        const own = prev.layers.filter((l) => !carryFrom.layers.has(l.id));
+        return { ...style, sources, layers: [...style.layers, ...own], terrain: prev.terrain, sky: prev.sky };
+      },
+    });
+  }
+  loadBase(base, null);
+
+  map.once("load", () => {
+    if (config.bases.length > 1) {
+      const group = Object.assign(document.createElement("div"), { className: "maplibregl-ctrl maplibregl-ctrl-group base-switch" });
+      for (const b of config.bases) {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: b.name, title: `${b.name} base map` });
+        button.dataset.base = b.id;
+        button.classList.toggle("active", b === base);
+        button.addEventListener("click", () => {
+          if (b === base) return;
+          base = b;
+          storage(`${MAP_KEY}base`, b.id);
+          group.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === button));
+          loadBase(b, baseIds);
+        });
+        group.append(button);
+      }
+      map.addControl({ onAdd: () => group, onRemove: () => group.remove() }, "bottom-right");
+    }
+    if (config.terrain) {
+      map.addSource("dem", { type: "raster-dem", url: config.terrain });
+      initTilt(map);
+    }
+  });
+  return map;
+}
+
+function initTilt(map) {
+  const canvas = map.getCanvasContainer();
+  const terrain = (on) => {
+    if (on && !map.getTerrain()) {
+      map.setSky(SKY);
+      map.setTerrain({ source: "dem", exaggeration: 1 });
+    } else if (!on && map.getTerrain()) {
+      map.setTerrain(null);
+    }
+  };
+  // Right-drag and ctrl-drag (MapLibre's own) tilt too; the terrain follows the pitch.
+  map.on("pitch", () => map.getPitch() > 0.5 && terrain(true));
+  map.on("moveend", () => map.getPitch() <= 0.5 && terrain(false));
+  canvas.addEventListener(
+    "mousedown",
+    (e) => {
+      if (!e.metaKey || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const start = { x: e.clientX, y: e.clientY, bearing: map.getBearing(), pitch: map.getPitch() };
+      let moved = false;
+      const move = (ev) => {
+        const dx = ev.clientX - start.x;
+        const dy = ev.clientY - start.y;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        moved = true;
+        map.jumpTo({ bearing: start.bearing + dx * 0.5, pitch: Math.max(0, Math.min(map.getMaxPitch(), start.pitch - dy * 0.5)) });
+      };
+      const up = () => {
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up, true);
+        if (!moved) map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
+      };
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up, true);
+    },
+    true,
+  );
+  // A ⌘-click is a reset, not a click on a ride or route.
+  for (const type of ["click", "dblclick"]) canvas.addEventListener(type, (e) => e.metaKey && e.stopPropagation(), true);
+}
+
+// Drawing and "filter to this view" need a flat, north-up map; calls back once it is.
+function flatten(map, then) {
+  if (!map.getPitch() && !map.getBearing()) return then?.();
+  if (then) map.once("moveend", then);
+  map.easeTo({ pitch: 0, bearing: 0, duration: 300 });
 }
 
 // A ↺ button under the zoom buttons that fits the map back to its starting view.
@@ -93,8 +198,7 @@ function addResetView(map, bounds) {
 function initExplore() {
   const el = document.getElementById("map");
   if (!el) return;
-  const map = new maplibregl.Map({ container: el, style: el.dataset.style, center: [2.5, 46.5], zoom: 5 });
-  addAttribution(map);
+  const map = makeMap(el);
   let highlighted = null;
   let selected = null;
   const data = { rides: null, routes: null };
@@ -311,12 +415,7 @@ function initExplore() {
         }
         if (tool === "view") {
           stopDrawing();
-          const b = map.getBounds();
-          const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
-            .map((v, i) => Math.max(i % 2 ? -90 : -180, Math.min(i % 2 ? 90 : 180, v)))
-            .map(round5)
-            .join(",");
-          applyArea(bbox, "");
+          flatten(map, filterToView);
           return;
         }
         if (!draw) return;
@@ -324,10 +423,20 @@ function initExplore() {
         stopDrawing();
         if (!active) {
           button.classList.add("active");
+          flatten(map);
           draw.setMode(tool);
         }
       });
     });
+
+    function filterToView() {
+      const b = map.getBounds();
+      const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
+        .map((v, i) => Math.max(i % 2 ? -90 : -180, Math.min(i % 2 ? 90 : 180, v)))
+        .map(round5)
+        .join(",");
+      applyArea(bbox, "");
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") stopDrawing();
@@ -388,8 +497,7 @@ function initRide() {
   const el = document.getElementById("ride-map");
   if (!el) return;
   const track = JSON.parse(el.dataset.track);
-  const map = new maplibregl.Map({ container: el, style: el.dataset.style, center: [2.5, 46.5], zoom: 5 });
-  addAttribution(map);
+  const map = makeMap(el);
   const bounds = lineBounds([track]);
   map.fitBounds(bounds, { padding: 40, duration: 0 });
   addResetView(map, bounds);
@@ -853,8 +961,7 @@ function initRoute() {
   const line = JSON.parse(el.dataset.line);
   const covered = JSON.parse(el.dataset.covered);
   const rides = JSON.parse(el.dataset.rides);
-  const map = new maplibregl.Map({ container: el, style: el.dataset.style, center: [2.5, 46.5], zoom: 5 });
-  addAttribution(map);
+  const map = makeMap(el);
   const bounds = lineBounds([line]);
   if (bounds) {
     map.fitBounds(bounds, { padding: 40, duration: 0 });

@@ -53,7 +53,7 @@
   </aside>
 
   <section class="map-pane">
-    <div id="map" data-style="{{ map_style_url }}"></div>
+    <div id="map" data-maps='{{ map_config() | tojson }}'></div>
     <div class="map-tools" role="toolbar" aria-label="Map tools">
       <button type="button" data-tool="rectangle" title="Draw a rectangle, then click twice">▭ Rectangle</button>
       <button type="button" data-tool="polygon" title="Click to add points, click the first point to close">⬠ Polygon</button>

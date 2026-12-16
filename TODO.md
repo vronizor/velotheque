@@ -3,6 +3,15 @@
 Plan: Milestone 4 (Components); started before the SSD move (owner, 2026-10-16). Spec: `velotheque-spec.md`.
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
+## Done 2026-12-16: base maps + 3D terrain (owner request)
+gpx.studio-style: Map / Hybrid / Satellite switcher and 3D terrain on every map (Explore, ride, route).
+- [x] `MAPTILER_KEY` adds Hybrid (MapTiler `hybrid-v4`, the style gpx.studio uses) and Satellite (same style, raster layers only); without a key only "Map" shows. Choice remembered across pages (`velotheque.map.base`)
+- [x] Switching base = `setStyle` with `transformStyle`: the page's own sources/layers (and Terra Draw's, and the terrain) are carried over, so data, feature states (selection) and layer toggles survive
+- [x] 3D is gesture-only, no buttons or compass: ⌘-drag tilts/rotates (right-drag and ctrl-drag still work); terrain turns on with the tilt and off when flat; ⌘-click returns to north-up 2D (and is not a click on a ride). Explore's drawing tools and "Filter to this view" flatten the map first
+- [x] DEM: Mapterhorn TileJSON (terrarium, free, no key; gpx.studio's 3D source too), `TERRAIN_URL`
+- [x] Tested headlessly against local fake styles/DEM (no tile servers reachable from the sandbox): overlays, selection, terrain across swaps, ⌘-drag/⌘-click, drawing flatten
+- [ ] VERIFY with real tiles: `hybrid-v4` loads with the owner's key; track/highlight colours readable on real imagery (black highlight on dark forest may need a white casing); MapTiler free-plan attribution/logo terms
+
 ## 2026-12-02: db image stopped building (v1.3 deploy and rollback to v1.2 failed)
 `apt-get install postgresql-18-postgis-3=3.6.*` exited 100 on the Pi. Cause confirmed on the Pi: PGDG bookworm-pgdg arm64 only offers 3.7.0 builds, no 3.6 left. v1.2 kept running throughout (the build failed before containers were replaced).
 - [x] Dockerfile: drop the minor pin (any PostGIS 3.x from PGDG)

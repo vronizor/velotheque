@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from tests.fake_strava import SETTINGS, summary, sync
+from velotheque.config import Settings
 from velotheque.tables import activity
 from velotheque.web import deps
 from velotheque.web.app import app
@@ -407,3 +408,15 @@ def test_foot_activities_are_off_by_default(client, db, strava):
     assert "10:00 /km" in page.text and "Avg speed" not in page.text
     assert 'data-foot="1"' in page.text and "<dt>Bike</dt>" not in page.text
     assert "Sunday hike" not in client.get("/components").text
+
+
+def test_map_config_adds_imagery_only_with_a_maptiler_key(monkeypatch):
+    monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, maptiler_key=""))
+    assert [b["id"] for b in deps.map_config()["bases"]] == ["map"]
+    monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, maptiler_key="abc"))
+    config = deps.map_config()
+    assert [b["id"] for b in config["bases"]] == ["map", "hybrid", "satellite"]
+    assert config["bases"][1]["url"].endswith("?key=abc")
+    assert config["bases"][2]["raster_only"] and config["terrain"]
+    monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, terrain_url=""))
+    assert deps.map_config()["terrain"] is None

@@ -6,7 +6,6 @@ from fastapi.responses import Response
 from sqlalchemy import Connection
 
 from velotheque import queries
-from velotheque.config import get_settings
 from velotheque.filters import FilterState
 from velotheque.filters.fields import NO_REGION
 from velotheque.queries import DEFAULT_ROUTE_SORT, DEFAULT_SORT, ROUTE_SORTS, Sort
@@ -148,7 +147,6 @@ def explore(request: Request, conn: Connection = Depends(get_conn)):
         return templates.TemplateResponse(request, "_results.html", {**context, "oob": True})
     context.update(
         views=queries.saved_views(conn),
-        map_style_url=get_settings().map_style_url,
     )
     return templates.TemplateResponse(request, "explore.html", context)
 

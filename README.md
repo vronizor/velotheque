@@ -81,7 +81,10 @@ mypi.my-tailnet.ts.net {
 | `OAUTH_BASE_URL` | Optional override for the OAuth redirect only (see the fallback below) |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | From <https://www.strava.com/settings/api> |
 | `STRAVA_API_BASE` | Defaults to `https://www.strava.com/api/v3`. Strava announced a move to `api-v3.strava.com` in 2027. |
-| `MAP_STYLE_URL` | Defaults to OpenFreeMap Liberty |
+| `MAP_STYLE_URL` | The "Map" base map. Defaults to OpenFreeMap Liberty |
+| `MAPTILER_KEY` | Optional. Adds the "Hybrid" and "Satellite" base maps (MapTiler, free key at <https://cloud.maptiler.com>). The key is sent to the browser: restrict it to your `BASE_URL` origin in MapTiler's key settings |
+| `SATELLITE_STYLE_URL` | Defaults to MapTiler's `hybrid-v4` style; `{key}` is replaced by `MAPTILER_KEY`. "Satellite" is the same style with its labels and roads hidden |
+| `TERRAIN_URL` | Elevation tiles for 3D (TileJSON, terrarium encoding). Defaults to Mapterhorn (free, no key); empty turns 3D off |
 | `TIMEZONE` | Zone for dates typed in the Components forms, e.g. `Europe/Zurich`. Defaults to the latest ride's timezone |
 
 ## Connecting Strava

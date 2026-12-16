@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import Connection
 
-from velotheque.config import is_foot
+from velotheque.config import get_settings, is_foot
 from velotheque.db import get_engine
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -84,3 +84,17 @@ templates.env.filters.update(
     pace=pace,
 )
 templates.env.tests["foot"] = is_foot
+
+
+def map_config() -> dict:
+    """Base maps and the 3D elevation source, for the map pages' JavaScript."""
+    settings = get_settings()
+    bases = [{"id": "map", "name": "Map", "url": settings.map_style_url}]
+    if settings.maptiler_key:
+        url = settings.satellite_style_url.replace("{key}", settings.maptiler_key)
+        bases.append({"id": "hybrid", "name": "Hybrid", "url": url})
+        bases.append({"id": "satellite", "name": "Satellite", "url": url, "raster_only": True})
+    return {"bases": bases, "terrain": settings.terrain_url or None}
+
+
+templates.env.globals["map_config"] = map_config

@@ -40,7 +40,6 @@ def ride_page(activity_id: int, request: Request, conn: Connection = Depends(get
             "ride_components": components.mounted_on_ride(conn, activity_id),
             "gpx_path": _gpx_path(ride),
             "gpx_studio": gpx.gpx_studio_url([base + _gpx_path(ride)]),
-            "map_style_url": get_settings().map_style_url,
         },
     )
 

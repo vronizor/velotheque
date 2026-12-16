@@ -110,7 +110,6 @@ def route_page(route_id: int, request: Request, conn: Connection = Depends(get_c
             "gpx_studio": gpx.gpx_studio_url([base + p for p in file_paths]) if files else None,
             "tags": queries.all_tags(conn),
             "sources": queries.all_sources(conn),
-            "map_style_url": get_settings().map_style_url,
             "message": request.query_params.get("message"),
         },
     )
