@@ -10,7 +10,8 @@ gpx.studio-style: Map / Hybrid / Satellite switcher and 3D terrain on every map 
 - [x] 3D is gesture-only, no buttons or compass: ⌘-drag tilts/rotates (right-drag and ctrl-drag still work); terrain turns on with the tilt and off when flat; ⌘-click returns to north-up 2D (and is not a click on a ride). Explore's drawing tools and "Filter to this view" flatten the map first
 - [x] DEM: Mapterhorn TileJSON (terrarium, free, no key; gpx.studio's 3D source too), `TERRAIN_URL`
 - [x] Tested headlessly against local fake styles/DEM (no tile servers reachable from the sandbox): overlays, selection, terrain across swaps, ⌘-drag/⌘-click, drawing flatten
-- [ ] VERIFY with real tiles: `hybrid-v4` loads with the owner's key; track/highlight colours readable on real imagery (black highlight on dark forest may need a white casing); MapTiler free-plan attribution/logo terms
+- [x] VERIFY 2026-12-18: `hybrid-v4` loads with the owner's key on the Pi (key restricted to the app's origin)
+- [ ] VERIFY with real imagery: track/highlight colours readable (black highlight on dark forest may need a white casing); MapTiler free-plan attribution/logo terms
 
 ## 2026-12-02: db image stopped building (v1.3 deploy and rollback to v1.2 failed)
 `apt-get install postgresql-18-postgis-3=3.6.*` exited 100 on the Pi. Cause confirmed on the Pi: PGDG bookworm-pgdg arm64 only offers 3.7.0 builds, no 3.6 left. v1.2 kept running throughout (the build failed before containers were replaced).
