@@ -415,8 +415,8 @@ def test_map_config_adds_imagery_only_with_a_maptiler_key(monkeypatch):
     assert [b["id"] for b in deps.map_config()["bases"]] == ["map"]
     monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, maptiler_key="abc"))
     config = deps.map_config()
-    assert [b["id"] for b in config["bases"]] == ["map", "hybrid", "satellite"]
-    assert config["bases"][1]["url"].endswith("?key=abc")
-    assert config["bases"][2]["raster_only"] and config["terrain"]
+    assert [b["id"] for b in config["bases"]] == ["map", "outdoor", "hybrid", "satellite"]
+    assert all(b["url"].endswith("?key=abc") for b in config["bases"][1:])
+    assert config["bases"][3]["raster_only"] and config["terrain"]
     monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, terrain_url=""))
     assert deps.map_config()["terrain"] is None

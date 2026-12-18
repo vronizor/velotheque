@@ -91,6 +91,8 @@ def map_config() -> dict:
     settings = get_settings()
     bases = [{"id": "map", "name": "Map", "url": settings.map_style_url}]
     if settings.maptiler_key:
+        outdoor = settings.outdoor_style_url.replace("{key}", settings.maptiler_key)
+        bases.append({"id": "outdoor", "name": "Outdoor", "url": outdoor})
         url = settings.satellite_style_url.replace("{key}", settings.maptiler_key)
         bases.append({"id": "hybrid", "name": "Hybrid", "url": url})
         bases.append({"id": "satellite", "name": "Satellite", "url": url, "raster_only": True})

@@ -11,6 +11,7 @@ gpx.studio-style: Map / Hybrid / Satellite switcher and 3D terrain on every map 
 - [x] DEM: Mapterhorn TileJSON (terrarium, free, no key; gpx.studio's 3D source too), `TERRAIN_URL`
 - [x] Tested headlessly against local fake styles/DEM (no tile servers reachable from the sandbox): overlays, selection, terrain across swaps, ⌘-drag/⌘-click, drawing flatten
 - [x] VERIFY 2026-12-18: `hybrid-v4` loads with the owner's key on the Pi (key restricted to the app's origin)
+- [x] 2026-12-18: Outdoor base map (MapTiler `outdoor-v4`, contours + relief for judging terrain), same key; order Map / Outdoor / Hybrid / Satellite
 - [ ] VERIFY with real imagery: track/highlight colours readable (black highlight on dark forest may need a white casing); MapTiler free-plan attribution/logo terms
 
 ## 2026-12-02: db image stopped building (v1.3 deploy and rollback to v1.2 failed)

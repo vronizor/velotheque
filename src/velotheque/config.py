@@ -43,8 +43,10 @@ class Settings(BaseSettings):
     rate_limit_margin: int = 3
 
     map_style_url: str = "https://tiles.openfreemap.org/styles/liberty"
-    # Hybrid and Satellite base maps (Satellite = its imagery alone): only with a MapTiler key.
+    # Outdoor, Hybrid and Satellite base maps (Satellite = Hybrid's imagery alone): only with a
+    # MapTiler key; {key} is filled in.
     maptiler_key: str = ""
+    outdoor_style_url: str = "https://api.maptiler.com/maps/outdoor-v4/style.json?key={key}"
     satellite_style_url: str = "https://api.maptiler.com/maps/hybrid-v4/style.json?key={key}"
     # Elevation tiles (TileJSON, terrarium) for the 3D view; empty turns 3D off.
     terrain_url: str = "https://tiles.mapterhorn.com/tilejson.json"
